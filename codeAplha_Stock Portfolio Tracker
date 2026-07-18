@@ -1,0 +1,92 @@
+STOCK_PRICES = {
+    "AAPL": 180,
+    "TSLA": 250,
+    "GOOGL": 140,
+    "AMZN": 175,
+    "MSFT": 415,
+    "NFLX": 640,
+}
+
+
+def show_available_stocks():
+    print("Available stocks and prices (per share):")
+    for symbol, price in STOCK_PRICES.items():
+        print(f"  {symbol}: ${price}")
+    print()
+
+
+def get_portfolio():
+    """Collect stock name and quantity input from the user."""
+    portfolio = {}
+
+    print("Enter stock symbol and quantity (type 'done' to finish).\n")
+    while True:
+        symbol = input("Stock symbol: ").upper().strip()
+        if symbol == "DONE":
+            break
+
+        if symbol not in STOCK_PRICES:
+            print("Stock not found in our price list. Try again.\n")
+            continue
+
+        try:
+            quantity = int(input(f"Quantity of {symbol}: ").strip())
+            if quantity < 0:
+                print("Quantity cannot be negative.\n")
+                continue
+        except ValueError:
+            print("Please enter a valid whole number.\n")
+            continue
+
+        portfolio[symbol] = portfolio.get(symbol, 0) + quantity
+        print(f"Added {quantity} shares of {symbol}.\n")
+
+    return portfolio
+
+
+def calculate_investment(portfolio):
+    """Calculate total value and a per-stock breakdown."""
+    breakdown = {}
+    total = 0
+    for symbol, quantity in portfolio.items():
+        value = quantity * STOCK_PRICES[symbol]
+        breakdown[symbol] = value
+        total += value
+    return breakdown, total
+
+
+def save_results(breakdown, total, filename="portfolio_summary.txt"):
+    with open(filename, "w") as f:
+        f.write("Stock Portfolio Summary\n")
+        f.write("=" * 30 + "\n")
+        for symbol, value in breakdown.items():
+            f.write(f"{symbol}: ${value}\n")
+        f.write("=" * 30 + "\n")
+        f.write(f"Total Investment: ${total}\n")
+    print(f"\nResults saved to {filename}")
+
+
+def main():
+    print("=== Stock Portfolio Tracker ===\n")
+    show_available_stocks()
+
+    portfolio = get_portfolio()
+
+    if not portfolio:
+        print("No stocks entered. Exiting.")
+        return
+
+    breakdown, total = calculate_investment(portfolio)
+
+    print("\n--- Portfolio Summary ---")
+    for symbol, value in breakdown.items():
+        print(f"{symbol}: ${value}")
+    print(f"Total Investment Value: ${total}")
+
+    save_choice = input("\nSave results to a file? (y/n): ").lower().strip()
+    if save_choice == "y":
+        save_results(breakdown, total)
+
+
+if __name__ == "__main__":
+    main()
