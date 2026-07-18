@@ -1,0 +1,58 @@
+import os
+import re
+
+EMAIL_PATTERN = r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
+
+
+def extract_emails_from_file(input_file, output_file="extracted_emails.txt"):
+    if not os.path.isfile(input_file):
+        print(f"Error: '{input_file}' does not exist.")
+        return
+
+    with open(input_file, "r", encoding="utf-8", errors="ignore") as f:
+        content = f.read()
+
+    emails_found = re.findall(EMAIL_PATTERN, content)
+
+    unique_emails = list(dict.fromkeys(emails_found))
+
+    if not unique_emails:
+        print("No email addresses found in the file.")
+        return
+
+    with open(output_file, "w") as f:
+        for email in unique_emails:
+            f.write(email + "\n")
+
+    print(f"Found {len(unique_emails)} unique email address(es).")
+    print(f"Saved to '{output_file}'.")
+
+
+def create_sample_input(sample_path="sample_input.txt"):
+    """Generates a sample input file for demo/testing purposes."""
+    sample_text = (
+        "Hi team, please reach out to john.doe@example.com for details.\n"
+        "You can also cc jane_smith99@company.co.in or support@codealpha.tech.\n"
+        "Invalid mentions like not-an-email or @nouser.com should be skipped.\n"
+        "Duplicate check: john.doe@example.com should only appear once.\n"
+    )
+    with open(sample_path, "w") as f:
+        f.write(sample_text)
+    print(f"Sample input file created at '{sample_path}'.")
+    return sample_path
+
+
+def main():
+    print("=== Email Address Extractor ===\n")
+    choice = input("Use a sample demo file? (y/n): ").lower().strip()
+
+    if choice == "y":
+        input_file = create_sample_input()
+    else:
+        input_file = input("Enter path to the .txt file: ").strip()
+
+    extract_emails_from_file(input_file)
+
+
+if __name__ == "__main__":
+    main()
